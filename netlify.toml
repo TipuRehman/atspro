@@ -1,0 +1,22 @@
+[build]
+  # The directory to publish (since your index.html is in the root)
+  publish = "."
+
+[[headers]]
+  # Basic security headers for your application
+  for = "/*"
+  [headers.values]
+    X-Frame-Options = "DENY"
+    X-XSS-Protection = "1; mode=block"
+    X-Content-Type-Options = "nosniff"
+
+# Caching for assets so the app loads faster
+[[headers]]
+  for = "/*.css"
+  [headers.values]
+    Cache-Control = "public, max-age=31536000, immutable"
+
+[[headers]]
+  for = "/*.js"
+  [headers.values]
+    Cache-Control = "public, max-age=31536000, immutable"

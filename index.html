@@ -1,0 +1,326 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ATS-Pro CV Maker | Create Professional Resumes</title>
+    <meta name="description"
+        content="Generate professional, ATS-friendly resumes in minutes with our sleek, easy-to-use CV maker.">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Outfit:wght@400;600;700&display=swap"
+        rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+</head>
+
+<body>
+    <div class="app-container">
+        <!-- Sidebar Navigation -->
+        <aside class="sidebar" id="sidebar">
+            <button class="sidebar-scroll-btn up" id="scrollUp" title="Scroll Up">▲</button>
+            <div class="logo">
+                <span class="logo-icon">📄</span>
+                <h1>ATS Pro</h1>
+            </div>
+            <nav id="sidebarNav">
+                <button class="nav-item active" data-section="personal">
+                    <span class="icon">👤</span> Personal Info
+                </button>
+                <button class="nav-item" data-section="experience">
+                    <span class="icon">💼</span> Experience
+                </button>
+                <button class="nav-item" data-section="education">
+                    <span class="icon">🎓</span> Education
+                </button>
+                <button class="nav-item" data-section="skills">
+                    <span class="icon">⚡</span> Skills
+                </button>
+                <button class="nav-item" data-section="projects">
+                    <span class="icon">🚀</span> Projects
+                </button>
+                <button class="nav-item" data-section="certs">
+                    <span class="icon">📜</span> Certifications
+                </button>
+            </nav>
+            <div class="actions">
+                <button id="addPageBtn" class="btn btn-secondary">➕ Add New Page</button>
+                <div class="cv-actions-group"
+                    style="margin: 10px 0; border: 1px solid var(--border); padding: 10px; border-radius: 8px; background: rgba(0,0,0,0.05);">
+                    <p
+                        style="font-size: 0.7rem; color: var(--text-muted); margin-bottom: 8px; text-transform: uppercase; letter-spacing: 1px; font-weight: 700;">
+                        Document Control</p>
+                    <button id="uploadAtsBtn" class="btn btn-primary" style="width: 100%; margin-bottom: 8px;">📤 Upload
+                        CV (PDF/Word)</button>
+                    <button id="viewFullscreenBtn" class="btn btn-secondary"
+                        style="width: 100%; margin-bottom: 8px; display: none;">👁️ View Uploaded CV</button>
+                    <button id="removeFileBtn" class="btn btn-secondary"
+                        style="width: 100%; margin-bottom: 8px; display: none; background: #c0392b; color: white; border: none;">🗑️
+                        Remove Uploaded CV</button>
+                    <button id="checkAtsBtn" class="btn btn-secondary"
+                        style="width: 100%; background: #e67e22; color: white; border: none;">🚀 Check ATS
+                        Score</button>
+                </div>
+                <button id="sampleBtn" class="btn btn-secondary">🧪 Load Sample Data</button>
+                <button id="downloadBtn" class="btn btn-primary">💾 Download PDF</button>
+                <input type="file" id="atsFileInput" accept=".pdf,.docx" style="display: none;">
+            </div>
+            <button class="sidebar-scroll-btn down" id="scrollDown" title="Scroll Down">▼</button>
+        </aside>
+
+        <script src="https://cdnjs.cloudflare.com/ajax/libs/mammoth/1.6.0/mammoth.browser.min.js"></script>
+        <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+        <script>
+            // Initialize PDF.js
+            window.pdfjsLib = window['pdfjs-dist/build/pdf'];
+            pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+        </script>
+
+        <!-- Main Content Area -->
+        <main class="editor-area">
+            <header class="editor-header">
+                <h2>Resume Editor</h2>
+                <div class="theme-toggle">
+                    <button id="toggleTheme">🌙</button>
+                </div>
+            </header>
+
+            <!-- ATS Score Dashboard -->
+            <div id="atsDashboard" class="ats-dashboard" style="display: none;">
+                <div class="ats-header">
+                    <h3>ATS Analysis</h3>
+                    <div class="score-circle">
+                        <span class="score-num" id="atsScoreNum">0</span>
+                        <span class="score-label">Score</span>
+                    </div>
+                </div>
+                <div id="atsMetrics" class="ats-metrics">
+                    <!-- Metrics injected by JS -->
+                </div>
+            </div>
+
+            <div class="form-container">
+                <!-- Personal Info Section -->
+                <section id="personal" class="editor-section active">
+                    <h3>Personal Details</h3>
+                    <div class="grid-2">
+                        <div class="form-group">
+                            <label>Full Name</label>
+                            <div id="toolbar-fullName"></div>
+                            <input type="text" id="fullName" placeholder="John Doe">
+                        </div>
+                        <div class="form-group">
+                            <label>Job Title</label>
+                            <div id="toolbar-jobTitle"></div>
+                            <input type="text" id="jobTitle" placeholder="Senior Software Engineer">
+                        </div>
+                    </div>
+                    <div class="grid-2">
+                        <div class="form-group">
+                            <label>Email</label>
+                            <input type="email" id="email" placeholder="john@example.com">
+                        </div>
+                        <div class="form-group">
+                            <label>Phone</label>
+                            <input type="tel" id="phone" placeholder="+1 (555) 000-0000">
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label>Location</label>
+                        <input type="text" id="location" placeholder="City, Country">
+                    </div>
+                    <div class="form-group">
+                        <label>Professional Summary</label>
+                        <div id="toolbar-summary"></div>
+                        <textarea id="summary" rows="4"
+                            placeholder="Briefly describe your career goals and key achievements..."></textarea>
+                    </div>
+                </section>
+
+                <!-- Experience Section -->
+                <section id="experience" class="editor-section">
+                    <div class="section-header">
+                        <h3>Work Experience</h3>
+                        <button class="add-btn" onclick="addExperience()">+ Add Work</button>
+                    </div>
+                    <div id="experienceList" class="dynamic-list"></div>
+                </section>
+
+                <!-- Education Section -->
+                <section id="education" class="editor-section">
+                    <div class="section-header">
+                        <h3>Education</h3>
+                        <button class="add-btn" onclick="addEducation()">+ Add Education</button>
+                    </div>
+                    <div id="educationList" class="dynamic-list"></div>
+                </section>
+
+                <!-- Skills Section -->
+                <section id="skills" class="editor-section">
+                    <div class="section-header">
+                        <h3>Skills</h3>
+                    </div>
+                    <div class="form-group">
+                        <label for="skillInput">Add Skills (comma-separated)</label>
+                        <input type="text" id="skillInput" placeholder="JavaScript, Python, Project Management...">
+                    </div>
+                    <div id="skillsTagContainer" class="tags-container"></div>
+                </section>
+
+                <!-- Projects Section -->
+                <section id="projects" class="editor-section">
+                    <div class="section-header">
+                        <h3>Projects</h3>
+                        <button class="add-btn" onclick="addProject()">+ Add Project</button>
+                    </div>
+                    <div id="projectsList" class="dynamic-list"></div>
+                </section>
+                <!-- Certifications Section -->
+                <section id="certs" class="editor-section">
+                    <div class="section-header">
+                        <h3>Certifications</h3>
+                        <button class="add-btn" onclick="addCert()">+ Add Cert</button>
+                    </div>
+                    <div id="certsList" class="dynamic-list"></div>
+                </section>
+
+                <!-- Hidden: Source data holders used by JS -->
+                <section id="source" class="editor-section" style="display: none !important;">
+                    <div id="pdfViewerContainer" style="display: none;"><iframe id="pdfFrame"></iframe></div>
+                    <div id="docPreviewContainer" style="display: none;">
+                        <div id="fileInfo"></div>
+                        <div id="docVisualBody" contenteditable="true"></div>
+                    </div>
+                    <div id="uploadPrompt" style="display: none;"></div>
+                    <textarea id="fullSourceText" style="display: none;"></textarea>
+                </section>
+            </div>
+        </main>
+
+        <!-- Preview Area -->
+        <section class="preview-area">
+            <div id="pagesContainer" class="pages-container">
+                <div id="resumePreview" class="resume-paper">
+                    <div class="page-indicator">Page 1</div>
+                    <div class="resume-header" id="previewHeader">
+                        <h1 id="previewName">Your Name</h1>
+                        <p id="previewTitle" class="subtitle">Job Title</p>
+                        <div class="contact-info">
+                            <span id="previewEmail">email@example.com</span>
+                            <span id="previewPhone">Phone</span>
+                            <span id="previewLocation">Location</span>
+                        </div>
+                    </div>
+
+                    <div class="resume-body">
+                        <div class="resume-section" id="previewSummarySection">
+                            <h2>Summary</h2>
+                            <div id="previewSummary">Describe your career profile here.</div>
+                        </div>
+
+                        <div class="resume-section" id="previewExperienceSection">
+                            <h2>Experience</h2>
+                            <div id="previewExperienceList"></div>
+                        </div>
+
+                        <div class="resume-section" id="previewEducationSection">
+                            <h2>Education</h2>
+                            <div id="previewEducationList"></div>
+                        </div>
+
+                        <div class="resume-section" id="previewSkillsSection">
+                            <h2>Skills</h2>
+                            <div id="previewSkillsList" class="preview-tags"></div>
+                        </div>
+
+                        <div class="resume-section" id="previewProjectsSection">
+                            <h2>Projects</h2>
+                            <div id="previewProjectsList"></div>
+                        </div>
+
+                        <div class="resume-section" id="previewCertsSection">
+                            <h2>Certifications</h2>
+                            <div id="previewCertsList"></div>
+                        </div>
+                    </div>
+                </div>
+                <!-- Additional pages will be injected here -->
+            </div>
+        </section>
+    </div>
+
+    <!-- Fullscreen CV Viewer Modal -->
+    <div id="cvViewerModal" class="cv-modal-overlay" style="display: none;">
+        <div class="cv-modal">
+            <!-- Header -->
+            <div class="cv-modal-header">
+                <div class="cv-modal-title">
+                    <span class="modal-file-icon">📄</span>
+                    <span id="cvModalFileName">Uploaded CV</span>
+                </div>
+                <div class="cv-modal-toolbar">
+                    <button id="zoomOutBtn" class="toolbar-icon-btn" title="Zoom Out">−</button>
+                    <span id="zoomLevel" class="zoom-label">100%</span>
+                    <button id="zoomInBtn" class="toolbar-icon-btn" title="Zoom In">+</button>
+                    <button id="zoomResetBtn" class="toolbar-icon-btn" title="Reset Zoom">↻</button>
+                    <div class="toolbar-divider-v"></div>
+                    <button id="modalFullscreenBtn" class="toolbar-icon-btn" title="Toggle Fullscreen">⛶</button>
+                </div>
+                <div class="cv-modal-actions">
+                    <button id="modalScanBtn" class="modal-scan-btn">🚀 Scan ATS Score</button>
+                    <button id="modalCloseBtn" class="cv-modal-close" title="Close">✕</button>
+                </div>
+            </div>
+
+            <!-- Content Area: Document + ATS Panel -->
+            <div class="cv-modal-content">
+                <!-- Document Viewer -->
+                <div class="cv-modal-doc" id="cvModalDocArea">
+                    <iframe id="modalPdfFrame" style="width: 100%; height: 100%; border: none;"></iframe>
+                    <div id="modalDocxBody" class="modal-docx-view" style="display: none;"></div>
+                </div>
+
+                <!-- ATS Results Panel (slides in after scan) -->
+                <div class="cv-modal-ats-panel" id="atsPanel" style="display: none;">
+                    <div class="ats-panel-header">
+                        <h3>ATS Analysis</h3>
+                        <button class="ats-panel-close" id="atsPanelCloseBtn">✕</button>
+                    </div>
+                    <div class="ats-panel-score" id="modalScoreCircle">
+                        <div class="modal-score-ring">
+                            <span class="modal-score-num" id="modalAtsScore">0</span>
+                            <span class="modal-score-label">/100</span>
+                        </div>
+                    </div>
+                    <div class="ats-panel-metrics" id="modalAtsMetrics"></div>
+                    <div class="ats-panel-suggestions" id="modalAtsSuggestions">
+                        <h4>💡 Improvement Suggestions</h4>
+                        <div id="suggestionsList"></div>
+                    </div>
+                    <div class="ats-panel-cta">
+                        <button class="btn btn-primary" style="width: 100%;"
+                            onclick="document.getElementById('cvViewerModal').style.display='none'; switchSection('personal');">
+                            ✨ Build ATS-Optimized CV with ATS Pro
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Compact Footer CTA -->
+            <div class="cv-modal-footer" id="cvModalFooter">
+                <span class="footer-cta-text">✨ Want a higher score? <strong>Build with ATS Pro</strong> — our editor
+                    maximizes ATS compatibility.</span>
+                <button class="footer-cta-btn"
+                    onclick="document.getElementById('cvViewerModal').style.display='none'; switchSection('personal');">🚀
+                    Start Building</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="app.js"></script>
+</body>
+
+</html>
